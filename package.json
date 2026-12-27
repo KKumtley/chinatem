@@ -1,0 +1,1 @@
+{ "name": "chinatem", "private": true, "scripts": { "build": "node site.js" } }

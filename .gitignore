@@ -1,0 +1,8 @@
+node_modules/
+site/
+site-preview.html
+home.html
+*.zip
+*.png
+!assets/*.png
+!dist/*.png

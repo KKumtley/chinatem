@@ -1,0 +1,67 @@
+const DM=require('./config').domain;const fs=require('fs'),G=require('./guides'),I=require('./icons');
+require('child_process').execSync('node build.js');
+let home=fs.readFileSync('home.html','utf8');
+const base=home.match(/<style>([\s\S]*?)<\/style>/)[1];
+const svg=i=>`<svg viewBox="0 0 64 64" aria-hidden="true">${I[i]}</svg>`;
+const css=`
+.mv{transform-box:fill-box;transform-origin:center;transition:transform .28s cubic-bezier(.3,1.6,.6,1)}
+a:hover .spin,a:active .spin{transform:rotate(70deg)}a:hover .tilt,a:active .tilt{transform:rotate(-9deg)}a:hover .press,a:active .press{transform:translateY(5px)}a:hover .flap,a:active .flap{transform:scaleY(1.22)}a:hover .turn,a:active .turn{transform:rotate(-28deg)}a:hover .slide,a:active .slide{transform:translateY(-7px)}
+.more2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.more2 a{display:grid;grid-template-columns:52px minmax(0,1fr);gap:10px;align-items:center;padding:12px 10px;border:1.5px solid var(--k);color:var(--k);text-decoration:none;font-weight:700;line-height:1.3}.more2 svg{width:52px;overflow:visible}.more2 a:hover{background:#fff3f0}
+@media(min-width:680px){.more2{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){.mv{transition:none}}`;
+const gcss=`
+.top{display:block;position:sticky;top:0;z-index:5;background:var(--k);color:#fff;text-decoration:none;font-weight:700;font-size:16px}.top .w{display:flex;align-items:center;gap:10px;min-height:48px;padding-top:0;padding-bottom:0}.top i{font-style:normal;font-weight:800;color:var(--y);letter-spacing:-.08em;transition:transform .2s}.top:hover i,.top:active i{transform:translateX(-5px)}.top:focus-visible{outline:3px solid var(--y);outline-offset:-3px}
+.hd{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center}.hd h1{white-space:normal;font-size:clamp(28px,7.6vw,46px);margin:0}.hd svg{width:clamp(74px,21vw,120px);overflow:visible}
+header .hd svg{background:#fff;padding:8px}
+header .lead{font-size:17px;font-weight:600;margin-top:12px;max-width:36em}
+main h2{margin-top:36px}h3{font-size:18px;margin:20px 0 4px}main p,main li{max-width:40em}main p{margin:0 0 12px}main p.h{margin:6px 0 14px}main ul{padding-left:20px;margin:0 0 14px}main li{margin-bottom:6px}main a{color:#0b4db3}.more2 a{color:var(--k)}
+.st{list-style:none;counter-reset:s;padding:0;margin:0 0 14px}.st li{counter-increment:s;position:relative;padding:12px 0 12px 48px;border-top:1px solid var(--l);margin:0}.st li::before{content:counter(s);position:absolute;left:4px;top:12px;font:800 40px/1 Num,system-ui;color:var(--r)}.st p{margin:3px 0 0}
+.g{margin:0 0 14px}.g th,.g td{border-top:1px solid var(--l);text-align:left;white-space:normal;padding:10px 10px 10px 0;vertical-align:top}.g thead th{border-top:0;border-bottom:2px solid var(--k);font-weight:700}.g tbody th{font-weight:700;min-width:5.2em}
+.kb{border:1.5px solid var(--k);padding:12px;margin:0 0 14px}.kb div{display:flex;gap:4px;margin:6px 0 14px}.kb div:last-child{margin-bottom:2px}.kb i{display:grid;place-items:center;height:44px;border:1.5px solid var(--k);font-style:normal;font-size:14px;min-width:0;white-space:nowrap}.kb .sp{background:var(--y);font-weight:700}.kb .jp{background:var(--r);color:#fff;font-weight:700}
+.cards{display:grid;gap:12px;margin-bottom:10px}.cards div{border-top:5px solid var(--k);background:#fff3f0;padding:12px 14px 4px}.cards h3{margin:0 0 6px;font-size:20px}
+.src{font-size:14px;color:var(--s)}@media(min-width:680px){.cards{grid-template-columns:repeat(3,minmax(0,1fr))}}`;
+const more=c=>`<h2>${c?'이어서 보기':'사기 전에 읽어두세요'}</h2><div class="more2">${G.filter(g=>g.f!==c).map(g=>`<a href="${g.f}.html">${svg(g.i)}<span>${g.t}</span></a>`).join('')}</div>`;
+const one=(a,b)=>{if(home.split(a).length!==2)throw Error('매칭 실패 '+a.slice(0,50));home=home.replace(a,()=>b)};
+one('</style>',css+'</style>');one('</section></main>','</section>'+more()+'</main>');
+one('세금이 따로 나올 수 있습니다.</p>','세금이 따로 나올 수 있습니다. <a href="customs.html">제품별 예상 세금 보기</a></p>');
+fs.rmSync('site',{recursive:true,force:true});fs.mkdirSync('site');fs.writeFileSync('site/index.html',home);
+for(const g of G)fs.writeFileSync(`site/${g.f}.html`,`<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${g.title} - 차이나템</title>
+<meta name="description" content="${g.d}">
+<link rel="canonical" href="https://${DM}/${g.f}">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:site_name" content="차이나템"><meta property="og:type" content="website"><meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="${g.t}"><meta property="og:description" content="${g.d}">
+<meta property="og:url" content="https://${DM}/${g.f}"><meta property="og:image" content="https://${DM}/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<!-- [애드센스] 승인용 스크립트 자리 -->
+<style>${base}${css}${gcss}</style></head><body>
+<a class="top" href="index.html"><span class="w"><i aria-hidden="true">&lt;&lt;</i>중국 여행하고 비행기값 벌기!</span></a>
+<header><div class="w"><div class="hd"><h1>${g.t}</h1>${svg(g.i)}</div><p class="lead">${g.lead}</p></div></header>
+<main class="w">${g.b}
+<!-- [광고] 본문 끝 -->
+${more(g.f)}
+<h2>참고한 자료</h2><ul class="src">${g.src.map(([t,u])=>`<li><a href="${u}" target="_blank" rel="noopener">${t}</a></li>`).join('')}</ul><p class="src">2026년 12월 27일에 확인했습니다. 제도와 가격은 바뀔 수 있으니 출발 전에 공식 안내를 확인하세요.</p></main>
+<footer><div class="w"><nav class="fl" aria-label="사이트 안내"><a href="about.html">소개</a><a href="contact.html">문의하기</a><a href="privacy.html">개인정보처리방침</a></nav><a href="index.html">가격 비교로 돌아가기</a><br><b>차이나템</b> ${DM}<br>DJI, 샤오미와 관계없는 독립 안내 페이지입니다.</div></footer></body></html>`);
+
+const LG=require('./legal');
+for(const g of LG){let h=fs.readFileSync(`site/${G[0].f}.html`,'utf8');const o=G[0];
+  h=h.split(`${o.title} - 차이나템`).join(`${g.t} - 차이나템`).split(o.d).join(g.d).split(`https://${DM}/${o.f}`).join(`https://${DM}/${g.f}`).split(`content="${o.t}"`).join(`content="${g.t}"`);
+  const a=h.indexOf('<header>'),z=h.indexOf('<footer>');
+  fs.writeFileSync(`site/${g.f}.html`,(h.slice(0,a)+`<header><div class="w"><h1>${g.t}</h1><p class="lead">${g.lead}</p></div></header>\n<main class="w">${g.b}</main>\n`+h.slice(z)).replace('</style>','header h1{white-space:normal;font-size:clamp(28px,7.6vw,46px);margin:0}.ml a{font-size:22px;font-weight:700}</style>'))}
+const P={};for(const f of fs.readdirSync('site'))P[f]=fs.readFileSync('site/'+f,'utf8');
+fs.writeFileSync('site-preview.html',`<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>중국 여행하고 비행기값 벌기! (미리보기)</title><style>html,body{margin:0;height:100%}iframe{border:0;width:100%;height:100%;display:block}#n{position:fixed;left:0;right:0;bottom:0;background:#161616;color:#fff;padding:14px 16px;font:15px/1.5 system-ui,sans-serif;word-break:keep-all}#n b{display:block;overflow-wrap:anywhere;color:#ffc933;margin:4px 0 8px;user-select:all}#n button{font:inherit;min-height:44px;padding:0 16px;border:0}#n[hidden]{display:none}</style></head><body><iframe title="사이트 미리보기"></iframe><div id="n" role="status" hidden>미리보기에서는 다른 사이트가 열리지 않습니다. 실제 사이트에서는 새 탭으로 이 주소가 열립니다.<b></b><button onclick="this.parentNode.hidden=true">닫기</button></div><script>
+const P=${JSON.stringify(P).replace(/</g,'\\u003c')},f=document.querySelector('iframe');
+f.onload=()=>f.contentDocument.addEventListener('click',e=>{const a=e.target.closest('a[href]');const h=a&&a.getAttribute('href');if(P[h]){e.preventDefault();f.srcdoc=P[h]}else if(/^http/.test(h||'')){e.preventDefault();const n=document.querySelector('#n');n.querySelector('b').textContent=h;n.hidden=false}});
+f.srcdoc=P['index.html'];
+</script></body></html>`);
+// 업로드용: 주소를 /tax-refund 처럼 짧게 바꿔 dist 폴더에 저장
+fs.rmSync('dist',{recursive:true,force:true});fs.mkdirSync('dist');
+const AD='<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5385633152687838" crossorigin="anonymous"></script>';
+for(const f in P)fs.writeFileSync('dist/'+f,P[f].replace('<!-- [애드센스] 승인용 스크립트 자리 -->',AD).replace(/href="index\.html"/g,'href="/"').replace(/href=(\\?)"([a-z-]+)\.html(\\?)"/g,'href=$1"/$2$3"'));
+const day=new Date(Date.now()+9*36e5).toISOString().slice(0,10);
+fs.writeFileSync('dist/sitemap.xml',`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${['',...G.map(g=>g.f),...LG.map(g=>g.f)].map(u=>`<url><loc>https://${DM}/${u}</loc><lastmod>${day}</lastmod></url>`).join('\n')}\n</urlset>\n`);
+fs.writeFileSync('dist/robots.txt',`User-agent: *\nAllow: /\n\nSitemap: https://${DM}/sitemap.xml\n`);
+for(const f of ['favicon.svg','apple-touch-icon.png','og.png'])fs.copyFileSync('assets/'+f,'dist/'+f);
+fs.writeFileSync('dist/ads.txt','google.com, pub-5385633152687838, DIRECT, f08c47fec0942fa0\n');
