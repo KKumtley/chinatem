@@ -23,7 +23,7 @@ main h2{margin-top:36px}h3{font-size:18px;margin:20px 0 4px}main p,main li{max-w
 const more=c=>`<h2>${c?'이어서 보기':'사기 전에 읽어두세요'}</h2><div class="more2">${G.filter(g=>g.f!==c).map(g=>`<a href="${g.f}.html">${svg(g.i)}<span>${g.t}</span></a>`).join('')}</div>`;
 const one=(a,b)=>{if(home.split(a).length!==2)throw Error('매칭 실패 '+a.slice(0,50));home=home.replace(a,()=>b)};
 one('</style>',css+'</style>');one('</section></main>','</section>'+more()+'</main>');
-one('세금이 따로 나올 수 있습니다.</p>','세금이 따로 나올 수 있습니다. <a href="customs.html">제품별 예상 세금 보기</a></p>');
+one('세금이 더 나옵니다.</p>','세금이 더 나옵니다. <a href="customs.html">제품별 예상 세금 보기</a></p>');
 fs.rmSync('site',{recursive:true,force:true});fs.mkdirSync('site');fs.writeFileSync('site/index.html',home);
 for(const g of G)fs.writeFileSync(`site/${g.f}.html`,`<!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">

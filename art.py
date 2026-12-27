@@ -11,7 +11,7 @@ num=base64.b64encode(open('num.woff2','rb').read()).decode()
 og=f'''<style>@font-face{{font-family:Num;src:url(data:font/woff2;base64,{num})}}*{{margin:0;box-sizing:border-box}}body{{width:1200px;height:630px;background:#d7000f;color:#fff;font-family:"Noto Sans CJK KR";font-weight:900;padding:58px 64px;position:relative}}
 .b{{display:inline-block;background:#161616;color:#ffc933;font-size:40px;line-height:1;padding:14px 18px 18px}}h1{{font-size:88px;letter-spacing:-.05em;line-height:1.2;margin-top:34px;white-space:nowrap;font-weight:900}}
 .r{{position:absolute;left:0;right:0;bottom:0;background:#161616;color:#fff;height:270px;padding:0 64px;display:flex;justify-content:space-between;align-items:center;font-size:40px;font-weight:700}}
-.r p{{line-height:1.45}}.r b{{color:#ffc933;font-weight:900}}.r strong{{font:200px/1 Num;color:#ffc933}}</style><span class="b">차이나템</span><h1>중국 여행하고 비행기값 벌기!</h1><div class="r"><p>DJI 카메라, 샤오미 폰·워치<br><b>오늘 환율로 비교해 드려요</b></p><p>최대 <strong>75</strong>만원 이득</p></div>'''
+.r p{{line-height:1.45}}.r b{{color:#ffc933;font-weight:900}}.r strong{{font:200px/1 Num;color:#ffc933}}</style><span class="b">차이나템</span><h1>중국 여행하고 비행기값 벌기!</h1><div class="r"><p>DJI 카메라, 샤오미 폰·워치<br><b>오늘 환율로 비교해 드려요</b></p><p>최대 <strong>60</strong>만원대 이득</p></div>'''
 with sync_playwright() as q:
     br=q.chromium.launch();g=br.new_page(viewport={'width':1200,'height':630});g.set_content(og);g.wait_for_timeout(500);g.screenshot(path='assets/og.png')
     g=br.new_page(viewport={'width':180,'height':180});g.set_content('<style>*{margin:0}svg{display:block;width:180px}</style>'+svg);g.screenshot(path='assets/apple-touch-icon.png');br.close()

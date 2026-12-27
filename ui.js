@@ -4,7 +4,7 @@ const n0=(id,d)=>{const v=parseFloat($(id).value.replace(/,/g,''));return isFini
 function draw(){
   const r=n0('rate',0),cny=r>=50&&r<=1000?r:today.cny;
   $('rateE').textContent=r>=50&&r<=1000?'':'1위안 환율을 50~1,000 사이로 넣으세요.';
-  const names=()=>[...$('list').querySelectorAll('details')],nm=d=>d.querySelector('.nm').textContent,op=names().filter(d=>d.open).map(nm);$('list').innerHTML=list({cny,refund:pick('shop')==='tax',fee:Math.min(20,n0('fee',0))},pick('cat'),pick('sort'));names().forEach(d=>{if(op.includes(nm(d)))d.open=true});
+  const names=()=>[...$('list').querySelectorAll('details')],nm=d=>d.querySelector('.nm').textContent,op=names().filter(d=>d.open).map(nm);$('list').innerHTML=list({cny,usd:today.usd,refund:pick('shop')==='tax',fee:Math.min(20,n0('fee',0))},pick('cat'),pick('sort'));names().forEach(d=>{if(op.includes(nm(d)))d.open=true});
   $('shopH').textContent=pick('shop')==='tax'?'환급률 11%에서 대행 수수료를 뺀 약 9%를 돌려받는 것으로 계산합니다.':'환급 매장이 아니거나 환급을 받지 않을 때의 금액입니다.';
   const d=today.date.split('-');$('rateT').textContent=cny.toFixed(2);
   $('rateL').textContent=edited?'직접 넣은 환율':live?'오늘 환율':'저장된 환율';
@@ -12,14 +12,14 @@ function draw(){
   $('reset').hidden=!edited;
 }
 function setRate(){$('rate').value=(today.cny).toFixed(2);edited=false;draw()}
-const ok=x=>x&&x.cny>50&&x.cny<1000&&/^\d{4}-\d\d-\d\d$/.test(x.date);
+const ok=x=>x&&x.usd>500&&x.usd<5000&&x.cny>50&&x.cny<1000&&/^\d{4}-\d\d-\d\d$/.test(x.date);
 async function loadRate(){
   const cdn=v=>`https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@${v}/v1/currencies/cny.min.json`,u=new Date();
   // 오늘 날짜 자료를 먼저 찾고, 아직 안 올라왔으면 가장 최근 자료를 씁니다
   const urls=[cdn(`${u.getUTCFullYear()}.${u.getUTCMonth()+1}.${u.getUTCDate()}`),cdn('latest'),'https://latest.currency-api.pages.dev/v1/currencies/cny.min.json'];
   for(const u of urls){try{const c=new AbortController(),t=setTimeout(()=>c.abort(),6000);
     const j=await(await fetch(u,{signal:c.signal})).json();clearTimeout(t);
-    const x={date:j.date,cny:j.cny.krw};
+    const x={date:j.date,cny:j.cny.krw,usd:j.cny.krw/j.cny.usd};
     if(ok(x)&&x.date>=BASE.date){today=x;live=true;edited?draw():setRate();return}}catch(e){}}
   draw();
 }

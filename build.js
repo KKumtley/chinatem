@@ -1,11 +1,11 @@
 const fs=require('fs'),IC=require('./icons');const core=fs.readFileSync('core.js','utf8'),ui=fs.readFileSync('ui.js','utf8'),font=fs.readFileSync('num.woff2').toString('base64');
 const api=new Function(core+';return{list,quote,ITEMS,BASE,won}')();
-const DM=require('./config').domain;const o={cny:api.BASE.cny,refund:true,fee:0};
+const DM=require('./config').domain;const o={cny:api.BASE.cny,usd:api.BASE.usd,refund:true,fee:0};
 const seg=(n,a,c)=>`<div class="seg ${c||''}">`+a.map(([v,t],i)=>`<label><input type="radio" name="${n}" value="${v}"${i?'':' checked'}><span>${t}</span></label>`).join('')+'</div>';
 const html=`<!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>중국에서 사면 싼 것 | DJI·샤오미 한국 중국 가격 비교 - 차이나템</title>
-<meta name="description" content="DJI 오즈모와 로봇청소기, 샤오미 폰과 워치를 중국에서 사면 한국보다 얼마나 싼지 오늘 환율로 비교합니다. 중국 출국 환급을 반영하고 한국 입국 세금은 뺀 금액입니다.">
+<meta name="description" content="DJI 오즈모와 로봇청소기, 샤오미 폰과 워치를 중국에서 사면 한국보다 얼마나 싼지 오늘 환율로 비교합니다. 중국 출국 환급을 반영하고 한국 입국 세금까지 넣은 금액입니다.">
 <link rel="canonical" href="https://${DM}/">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta property="og:site_name" content="차이나템"><meta property="og:type" content="website"><meta property="og:locale" content="ko_KR">
@@ -89,12 +89,12 @@ footer{border-top:3px solid var(--k);margin-top:32px;padding:16px 0 40px;font-si
 <h2>개꿀 이득 순위</h2>
 <fieldset aria-label="제품 종류">${seg('cat',[['all','전체'],['cam','카메라'],['gear','마이크<br>짐벌'],['robot','로봇<br>청소기'],['drone','드론'],['phone','샤오미<br>폰'],['wear','워치<br>이어폰'],['home','생활<br>용품']],'six')}</fieldset>
 <fieldset aria-label="정렬">${seg('sort',[['save','이득 금액순'],['pct','할인율순']])}</fieldset></form>
-<p class="key"><span><i></i>중국에서 실제로 드는 돈</span><span><i></i>이득</span><strong>한국 입국시 세금은 제외한 금액입니다</strong></p>
+<p class="key"><span><i></i>중국에서 실제로 드는 돈</span><span><i></i>이득</span><strong>한국 입국 세금까지 넣은 금액입니다</strong></p>
 <ol id="list">${api.list(o,'all','save')}</ol>
 <p class="h">제품을 누르면 계산 내역과 매장 링크가 나옵니다. 이득은 만원 아래를 버린 값입니다.</p>
 <!-- [광고 1] 순위표 바로 아래 -->
-<section class="t"><h2>이렇게 계산합니다</h2><ol><li>중국 공식 가격에 그날 환율을 곱합니다.</li><li>환급 매장에서 사면 약 9%를 뺍니다. 환급률 11%에서 대행 수수료 약 2%를 뺀 값입니다.</li><li>이 금액을 DJI와 샤오미의 한국 공식 가격과 비교합니다.</li></ol>
-<p>한국 입국 때 내는 세금은 넣지 않았습니다. 산 물건의 합계가 1인당 800달러를 넘으면 세금이 따로 나올 수 있습니다.</p></section>
+<section class="t"><h2>이렇게 계산합니다</h2><ol><li>중국 공식 가격에 그날 환율을 곱합니다.</li><li>환급 매장에서 사면 약 9%를 뺍니다. 환급률 11%에서 대행 수수료 약 2%를 뺀 값입니다.</li><li>800달러를 넘으면 한국 입국 세금을 더합니다. 넘은 금액에 휴대폰은 10%, 나머지는 15%를 매긴 예상 금액입니다.</li><li>이 금액을 DJI와 샤오미의 한국 공식 가격과 비교합니다.</li></ol>
+<p>세금은 제품 하나만 살 때 기준입니다. 여러 개를 사서 합계가 1인당 800달러를 넘으면 세금이 더 나옵니다.</p></section>
 <!-- [광고 2] 설명과 질문 사이 -->
 <section class="q"><h2>사기 전에 확인하세요</h2>
 <details open><summary>드론은 왜 이득이 거의 없나요?</summary><p>DJI 드론은 한국 공식 가격이 중국과 비슷하거나 더 쌉니다. 에어 3S와 네오 2는 환급을 받아도 한국에서 사는 편이 이득입니다. 중국에서 확실히 싼 것은 포켓 카메라, 360 카메라, 로봇청소기입니다.</p></details>
