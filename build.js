@@ -57,7 +57,7 @@ h2{font-size:24px;letter-spacing:-.03em;line-height:1.35;margin:28px 0 8px}
 .bar{grid-column:2/4;height:14px;background:var(--r);margin-top:9px}.bar i{display:block;height:100%;background:var(--k);border-right:2px solid #fff}
 .pr{grid-column:2/4;display:flex;justify-content:space-between;gap:8px;font-size:14px;margin-top:4px;font-variant-numeric:tabular-nums}.pr span:first-child{font-weight:700}
 .ex{background:var(--r);color:#fff;margin:2px 0 4px;padding:8px 12px;font-weight:700;clip-path:polygon(0 0,100% 0,100% calc(100% - 10px),calc(50% + 14px) calc(100% - 10px),50% 100%,calc(50% - 14px) calc(100% - 10px),0 calc(100% - 10px));padding-bottom:18px}.ex span{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.ex small{font-size:14px;font-weight:600}
-#list th small{display:block;font-size:13px;line-height:1.35;color:var(--s)}#list .jpw th,#list .jpw td{font-weight:700;border-top:0}#list .win td{font-size:20px}
+#list th small{display:block;font-size:13px;line-height:1.35;color:var(--s);white-space:nowrap}#list .jpw th,#list .jpw td{font-weight:700;border-top:0}#list .win td{font-size:20px}
 .mo{grid-column:2/4;display:flex;justify-content:center;align-items:center;gap:8px;min-height:42px;margin-top:10px;border:1.5px solid var(--k);background:#fff;font-weight:700;font-size:15px}.mo svg{width:12px;transition:transform .2s}.mo .x{display:none}
 #list summary:hover .mo,#list summary:active .mo{background:var(--y)}#list details[open] .mo{border-color:transparent;background:none}#list details[open] .mo svg{transform:rotate(180deg)}#list details[open] .o{display:none}#list details[open] .x{display:inline}
 @media(prefers-reduced-motion:reduce){.mo svg{transition:none}}
