@@ -24,6 +24,7 @@ header{background:var(--r);color:#fff;padding:24px 0 18px}
 h1{white-space:nowrap;font-size:min(7.7vw,60px);line-height:1.18;letter-spacing:-.045em;font-weight:900;margin:0 0 10px}
 header p{margin:0}
 header .br{display:inline-block;background:var(--k);color:var(--y);font-size:16px;font-weight:800;line-height:1;padding:7px 10px;margin-bottom:12px}
+.sw{display:flex;gap:6px;margin:0 0 6px}.sw>*{display:inline-flex;align-items:center;min-height:44px;font-size:16px;font-weight:800;line-height:1;text-decoration:none}header .sw .br{margin:0;padding:0 12px}.sw a{padding:0 12px;border:1.5px solid currentColor;color:inherit}.sw a:hover,.sw a:active{background:var(--k);color:#fff;border-color:var(--k)}
 .sub{font-size:17px;font-weight:700;line-height:1.5}
 .rate{display:grid;grid-template-columns:auto 1fr;align-items:baseline;gap:0 10px;margin-top:16px;padding:12px 16px 10px;background:var(--k);color:#fff}
 #rateL{font-weight:800;color:var(--y);font-size:17px}#rateD{text-align:right;font-size:14px}
@@ -77,7 +78,7 @@ footer{border-top:3px solid var(--k);margin-top:32px;padding:16px 0 40px;font-si
 @media(min-width:680px){.w{padding:0 24px}.sv strong{font-size:58px}.nm b{font-size:20px}.two{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">${['refund','case','batt','sim','fix'].map(n=>`<symbol id="i-${n}" viewBox="0 0 64 64">${IC[n]}</symbol>`).join('')}</svg>
-<header><div class="w"><p class="br">차이나템</p><h1>중국 여행하고 비행기값 벌기!</h1><p class="sub">중국여행, 뭘 사오면 비행기값을 남길까?<br>환율과 출국 환급 비교해 드려요</p>
+<header><div class="w"><nav class="sw" aria-label="나라 바꾸기"><a href="https://japantem.com/">재팬템</a><b class="br" aria-current="page">차이나템</b></nav><h1>중국 여행하고 비행기값 벌기!</h1><p class="sub">중국여행, 뭘 사오면 비행기값을 남길까?<br>환율과 출국 환급 비교해 드려요</p>
 <div class="rate"><span id="rateL">오늘 환율</span><span id="rateD">12월 26일 기준</span><p>1위안 <b id="rateT">${o.cny.toFixed(2)}</b>원</p></div></div></header>
 <main class="w"><form id="f" autocomplete="off" novalidate>
 <fieldset><legend>출국 환급을 받나요?</legend>${seg('shop',[['tax','환급 매장에서 삼<br>약 9% 돌려받음'],['no','일반 매장에서 삼<br>환급 없음']])}<p class="h" id="shopH">환급률 11%에서 대행 수수료를 뺀 약 9%를 돌려받는 것으로 계산합니다.</p></fieldset>
@@ -102,7 +103,7 @@ footer{border-top:3px solid var(--k);margin-top:32px;padding:16px 0 40px;font-si
 <details><summary>한국에 들어올 때 꼭 신고해야 하나요?</summary><p>산 물건의 합계가 800달러를 넘으면 신고해야 합니다. 신고하지 않고 적발되면 내야 할 세금의 40%가 가산세로 붙습니다.</p></details>
 <details><summary>같은 제품을 여러 개 사도 되나요?</summary><p>한국 전파인증이 없는 전자제품은 직접 쓸 목적으로 모델마다 한 사람이 한 대만 들여올 수 있습니다.</p></details>
 <details><summary>한국에서는 더 싸게 못 사나요?</summary><p>이 표는 두 나라의 공식 가격을 비교합니다. 온라인몰 할인이나 카드 할인을 받으면 차이가 줄어듭니다. 중국도 쇼핑 행사 때는 더 싸집니다.</p></details></section></main>
-<footer><div class="w"><nav class="fl" aria-label="사이트 안내"><a href="about.html">소개</a><a href="contact.html">문의하기</a><a href="privacy.html">개인정보처리방침</a></nav><b>차이나템</b> ${DM}<br>DJI, 샤오미와 관계없는 독립 가격 비교 페이지입니다. 매장 가격은 중국 공식몰 가격과 같다고 보고 계산했습니다. 매장 할인이나 재고는 제품별 매장 링크에서 확인하세요. 환율은 하루 한 번 갱신되는 <a href="https://github.com/fawazahmed0/exchange-api" rel="noopener">공개 환율 자료</a>를 씁니다.<!-- 애드센스 신청 전 추가: 개인정보처리방침, 문의 링크 --></div></footer>
+<footer><div class="w"><nav class="fl" aria-label="사이트 안내"><a href="about.html">소개</a><a href="contact.html">문의하기</a><a href="privacy.html">개인정보처리방침</a><a href="https://japantem.com/">일본 가격 비교 재팬템</a></nav><b>차이나템</b> ${DM}<br>DJI, 샤오미와 관계없는 독립 가격 비교 페이지입니다. 매장 가격은 중국 공식몰 가격과 같다고 보고 계산했습니다. 매장 할인이나 재고는 제품별 매장 링크에서 확인하세요. 환율은 하루 한 번 갱신되는 <a href="https://github.com/fawazahmed0/exchange-api" rel="noopener">공개 환율 자료</a>를 씁니다.<!-- 애드센스 신청 전 추가: 개인정보처리방침, 문의 링크 --></div></footer>
 <script>
 ${core}
 ${ui}</script></body></html>`;

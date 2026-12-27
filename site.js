@@ -43,7 +43,7 @@ for(const g of G)fs.writeFileSync(`site/${g.f}.html`,`<!DOCTYPE html>
 <!-- [광고] 본문 끝 -->
 ${more(g.f)}
 <h2>참고한 자료</h2><ul class="src">${g.src.map(([t,u])=>`<li><a href="${u}" target="_blank" rel="noopener">${t}</a></li>`).join('')}</ul><p class="src">2026년 12월 27일에 확인했습니다. 제도와 가격은 바뀔 수 있으니 출발 전에 공식 안내를 확인하세요.</p></main>
-<footer><div class="w"><nav class="fl" aria-label="사이트 안내"><a href="about.html">소개</a><a href="contact.html">문의하기</a><a href="privacy.html">개인정보처리방침</a></nav><a href="index.html">가격 비교로 돌아가기</a><br><b>차이나템</b> ${DM}<br>DJI, 샤오미와 관계없는 독립 안내 페이지입니다.</div></footer></body></html>`);
+<footer><div class="w"><nav class="fl" aria-label="사이트 안내"><a href="about.html">소개</a><a href="contact.html">문의하기</a><a href="privacy.html">개인정보처리방침</a><a href="https://japantem.com/">일본 가격 비교 재팬템</a></nav><a href="index.html">가격 비교로 돌아가기</a><br><b>차이나템</b> ${DM}<br>DJI, 샤오미와 관계없는 독립 안내 페이지입니다.</div></footer></body></html>`);
 
 const LG=require('./legal');
 for(const g of LG){let h=fs.readFileSync(`site/${G[0].f}.html`,'utf8');const o=G[0];
