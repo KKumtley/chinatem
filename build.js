@@ -79,7 +79,7 @@ footer{border-top:3px solid var(--k);margin-top:32px;padding:16px 0 40px;font-si
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">${['refund','case','batt','sim','fix'].map(n=>`<symbol id="i-${n}" viewBox="0 0 64 64">${IC[n]}</symbol>`).join('')}</svg>
 <header><div class="w"><nav class="sw" aria-label="나라 바꾸기"><a href="https://japantem.com/">재팬템</a><b class="br" aria-current="page">차이나템</b></nav><h1>중국 여행하고 비행기값 벌기!</h1><p class="sub">중국여행, 뭘 사오면 비행기값을 남길까?<br>환율과 출국 환급 비교해 드려요</p>
-<div class="rate"><span id="rateL">오늘 환율</span><span id="rateD">12월 26일 기준</span><p>1위안 <b id="rateT">${o.cny.toFixed(2)}</b>원</p></div></div></header>
+<div class="rate"><span id="rateL">오늘 환율</span><span id="rateD">${+api.BASE.date.slice(5,7)}월 ${+api.BASE.date.slice(8)}일 기준</span><p>1위안 <b id="rateT">${o.cny.toFixed(2)}</b>원</p></div></div></header>
 <main class="w"><form id="f" autocomplete="off" novalidate>
 <fieldset><legend>출국 환급을 받나요?</legend>${seg('shop',[['tax','환급 매장에서 삼<br>약 9% 돌려받음'],['no','일반 매장에서 삼<br>환급 없음']])}<p class="h" id="shopH">환급률 11%에서 대행 수수료를 뺀 약 9%를 돌려받는 것으로 계산합니다.</p></fieldset>
 <details class="more"><summary>환율·결제 수수료 바꾸기</summary><div class="two">

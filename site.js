@@ -1,4 +1,4 @@
-const DM=require('./config').domain;const fs=require('fs'),G=require('./guides'),I=require('./icons');
+const DM=require('./config').domain;const fs=require('fs'),C=require('./cats'),G=[...require('./guides'),...C.pages],I=require('./icons');
 require('child_process').execSync('node build.js');
 let home=fs.readFileSync('home.html','utf8');
 const base=home.match(/<style>([\s\S]*?)<\/style>/)[1];
@@ -14,13 +14,27 @@ const gcss=`
 .hd{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center}.hd h1{white-space:normal;font-size:clamp(28px,7.6vw,46px);margin:0}.hd svg{width:clamp(74px,21vw,120px);overflow:visible}
 header .hd svg{background:#fff;padding:8px}
 header .lead{font-size:17px;font-weight:600;margin-top:12px;max-width:36em}
-main h2{margin-top:36px}h3{font-size:18px;margin:20px 0 4px}main p,main li{max-width:40em}main p{margin:0 0 12px}main p.h{margin:6px 0 14px}main ul{padding-left:20px;margin:0 0 14px}main li{margin-bottom:6px}main a{color:#0b4db3}.more2 a{color:var(--k)}
+main #list li{max-width:none;margin:0}main .key{margin-top:20px}main #list p{max-width:none}main h2{margin-top:36px}h3{font-size:18px;margin:20px 0 4px}main p,main li{max-width:40em}main p{margin:0 0 12px}main p.h{margin:6px 0 14px}main ul{padding-left:20px;margin:0 0 14px}main li{margin-bottom:6px}main a{color:#0b4db3}.more2 a{color:var(--k)}
 .st{list-style:none;counter-reset:s;padding:0;margin:0 0 14px}.st li{counter-increment:s;position:relative;padding:12px 0 12px 48px;border-top:1px solid var(--l);margin:0}.st li::before{content:counter(s);position:absolute;left:4px;top:12px;font:800 40px/1 Num,system-ui;color:var(--r)}.st p{margin:3px 0 0}
 .g{margin:0 0 14px}.g th,.g td{border-top:1px solid var(--l);text-align:left;white-space:normal;padding:10px 10px 10px 0;vertical-align:top}.g thead th{border-top:0;border-bottom:2px solid var(--k);font-weight:700}.g tbody th{font-weight:700;min-width:5.2em}
 .kb{border:1.5px solid var(--k);padding:12px;margin:0 0 14px}.kb div{display:flex;gap:4px;margin:6px 0 14px}.kb div:last-child{margin-bottom:2px}.kb i{display:grid;place-items:center;height:44px;border:1.5px solid var(--k);font-style:normal;font-size:14px;min-width:0;white-space:nowrap}.kb .sp{background:var(--y);font-weight:700}.kb .jp{background:var(--r);color:#fff;font-weight:700}
 .cards{display:grid;gap:12px;margin-bottom:10px}.cards div{border-top:5px solid var(--k);background:#fff3f0;padding:12px 14px 4px}.cards h3{margin:0 0 6px;font-size:20px}
 .src{font-size:14px;color:var(--s)}@media(min-width:680px){.cards{grid-template-columns:repeat(3,minmax(0,1fr))}}`;
-const more=c=>`<h2>${c?'이어서 보기':'사기 전에 읽어두세요'}</h2><div class="more2">${G.filter(g=>g.f!==c).map(g=>`<a href="${g.f}.html">${svg(g.i)}<span>${g.t}</span></a>`).join('')}</div>`;
+const tiles=a=>`<div class="more2">${a.map(g=>`<a href="${g.f}.html">${svg(g.i)}<span>${g.t}</span></a>`).join('')}</div>`,own=g=>g.k;
+const more=c=>`<h2>${c?'다른 제품 가격 보기':'제품별로 모아 보기'}</h2>${tiles(G.filter(g=>g.f!==c&&own(g)).sort((a,b)=>!!b.k-!!a.k))}<h2>사기 전에 읽어두세요</h2>${tiles(G.filter(g=>g.f!==c&&!own(g)))}`;
+// 제품별 페이지: 오늘 환율 상자, 가격표, 환율을 받아 다시 계산하는 코드
+const src=f=>fs.readFileSync(f,'utf8'),U=src('ui.js'),bd=C.BASE.date.split('-');
+const sprite=home.match(/<svg width="0"[\s\S]*?<\/symbol><\/svg>/)[0];
+const RATE=`<div class="rate"><span id="rateL">오늘 환율</span><span id="rateD">${+bd[1]}월 ${+bd[2]}일 기준</span><p>1위안 <b id="rateT">${C.BASE.cny.toFixed(2)}</b>원</p></div>`;
+const table=g=>`<p class="key"><span><i></i>중국에서 실제로 드는 돈</span><span><i></i>이득</span><strong>한국 입국 세금까지 넣은 금액입니다</strong></p>
+<ol id="list">${C.list(g.k)}</ol><p class="h">${g.note} 제품을 누르면 계산 내역과 매장 링크가 나옵니다.</p>`;
+const loader=U.slice(U.indexOf('const ok='),U.indexOf("$('rate').addEventListener"));
+const code=g=>`<script>\n${src('core.js')}
+const $=id=>document.getElementById(id);let today={...BASE},live=false,edited=false;
+function draw(){const all=()=>[...$('list').querySelectorAll('details')],nm=d=>d.querySelector('.nm').textContent,op=all().filter(d=>d.open).map(nm);
+$('list').innerHTML=list({cny:today.cny,usd:today.usd,refund:true,fee:0},'${g.k}','save');all().forEach(d=>{if(op.includes(nm(d)))d.open=true});
+const d=today.date.split('-');$('rateT').textContent=(today.cny).toFixed(2);$('rateL').textContent=live?'오늘 환율':'저장된 환율';$('rateD').textContent=+d[1]+'월 '+ +d[2]+'일 기준'}
+const setRate=draw;\n${loader}loadRate();</script>`;
 const one=(a,b)=>{if(home.split(a).length!==2)throw Error('매칭 실패 '+a.slice(0,50));home=home.replace(a,()=>b)};
 one('</style>',css+'</style>');one('</section></main>','</section>'+more()+'</main>');
 one('세금이 더 나옵니다.</p>','세금이 더 나옵니다. <a href="customs.html">제품별 예상 세금 보기</a></p>');
@@ -36,14 +50,14 @@ for(const g of G)fs.writeFileSync(`site/${g.f}.html`,`<!DOCTYPE html>
 <meta property="og:url" content="https://${DM}/${g.f}"><meta property="og:image" content="https://${DM}/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <!-- [애드센스] 승인용 스크립트 자리 -->
-<style>${base}${css}${gcss}</style></head><body>
+<style>${base}${css}${gcss}</style></head><body>${g.k?sprite:''}
 <a class="top" href="index.html"><span class="w"><i aria-hidden="true">&lt;&lt;</i>중국 여행하고 비행기값 벌기!</span></a>
-<header><div class="w"><div class="hd"><h1>${g.t}</h1>${svg(g.i)}</div><p class="lead">${g.lead}</p></div></header>
-<main class="w">${g.b}
+<header><div class="w"><div class="hd"><h1>${g.t}</h1>${svg(g.i)}</div><p class="lead">${g.lead}</p>${g.k?RATE:''}</div></header>
+<main class="w">${g.k?table(g):''}${g.b}
 <!-- [광고] 본문 끝 -->
 ${more(g.f)}
-<h2>참고한 자료</h2><ul class="src">${g.src.map(([t,u])=>`<li><a href="${u}" target="_blank" rel="noopener">${t}</a></li>`).join('')}</ul><p class="src">2026년 12월 27일에 확인했습니다. 제도와 가격은 바뀔 수 있으니 출발 전에 공식 안내를 확인하세요.</p></main>
-<footer><div class="w"><nav class="fl" aria-label="사이트 안내"><a href="about.html">소개</a><a href="contact.html">문의하기</a><a href="privacy.html">개인정보처리방침</a><a href="https://japantem.com/">일본 가격 비교 재팬템</a></nav><a href="index.html">가격 비교로 돌아가기</a><br><b>차이나템</b> ${DM}<br>DJI, 샤오미와 관계없는 독립 안내 페이지입니다.</div></footer></body></html>`);
+<h2>참고한 자료</h2><ul class="src">${g.src.map(([t,u])=>`<li><a href="${u}" target="_blank" rel="noopener">${t}</a></li>`).join('')}</ul><p class="src">${g.on||'2026년 12월 27일'}에 확인했습니다. 제도와 가격은 바뀔 수 있으니 출발 전에 공식 안내를 확인하세요.</p></main>
+<footer><div class="w"><nav class="fl" aria-label="사이트 안내"><a href="about.html">소개</a><a href="contact.html">문의하기</a><a href="privacy.html">개인정보처리방침</a><a href="https://japantem.com/">일본 가격 비교 재팬템</a></nav><a href="index.html">가격 비교로 돌아가기</a><br><b>차이나템</b> ${DM}<br>DJI, 샤오미와 관계없는 독립 안내 페이지입니다.</div></footer>${g.k?code(g):''}</body></html>`);
 
 const LG=require('./legal');
 for(const g of LG){let h=fs.readFileSync(`site/${G[0].f}.html`,'utf8');const o=G[0];
