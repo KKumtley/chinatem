@@ -28,7 +28,7 @@ const sprite=home.match(/<svg width="0"[\s\S]*?<\/symbol><\/svg>/)[0];
 const RATE=`<div class="rate"><span id="rateL">오늘 환율</span><span id="rateD">${+bd[1]}월 ${+bd[2]}일 기준</span><p>1위안 <b id="rateT">${C.BASE.cny.toFixed(2)}</b>원</p></div>`;
 const TAXH='환급률 11%에서 대행 수수료를 뺀 약 9%를 돌려받는 것으로 계산합니다.',shop='<fieldset class="shop"><legend>출국 환급을 받나요?</legend><div class="seg"><label><input type="radio" name="shop" value="tax" checked><span>환급 매장에서 삼<br>약 9% 돌려받음</span></label><label><input type="radio" name="shop" value="no"><span>일반 매장에서 삼<br>환급 없음</span></label></div><p class="h" id="shopH">'+TAXH+'</p></fieldset>';
 const table=g=>`${shop}<p class="key"><span><i></i>중국에서 실제로 드는 돈</span><span><i></i>이득</span><strong>한국 입국 세금까지 넣은 금액입니다</strong></p>
-<ol id="list">${C.list(g.k)}</ol><p class="h">${g.note} 제품을 누르면 계산 내역과 매장 링크가 나옵니다.</p>`;
+<ol id="list">${C.list(g.k)}</ol><p class="h">${g.note} 제품을 누르면 계산 내역과 매장 링크가 나옵니다.</p><p><b>한국 할인가가 더 쌀 수 있습니다.</b> 온라인몰은 이 표의 가격보다 싸게 팔 때가 있으니, 사기 전에 한국 판매가를 꼭 확인하세요.</p>`;
 const loader=U.slice(U.indexOf('const ok='),U.indexOf("$('rate').addEventListener"));
 const code=g=>`<script>\n${src('core.js')}
 const $=id=>document.getElementById(id);let today={...BASE},live=false,edited=false;
