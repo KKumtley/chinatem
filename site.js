@@ -14,27 +14,29 @@ const gcss=`
 .hd{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center}.hd h1{white-space:normal;font-size:clamp(28px,7.6vw,46px);margin:0}.hd svg{width:clamp(74px,21vw,120px);overflow:visible}
 header .hd svg{background:#fff;padding:8px}
 header .lead{font-size:17px;font-weight:600;margin-top:12px;max-width:36em}
-main #list li{max-width:none;margin:0}main p.key{margin-top:20px;max-width:none}main #list p{max-width:none}main h2{margin-top:36px}h3{font-size:18px;margin:20px 0 4px}main p,main li{max-width:40em}main p{margin:0 0 12px}main p.h{margin:6px 0 14px}main ul{padding-left:20px;margin:0 0 14px}main li{margin-bottom:6px}main a{color:#0b4db3}.more2 a{color:var(--k)}
+main #list li{max-width:none;margin:0}main .shop{margin:20px 0 0}main p.key{margin-top:20px;max-width:none}main #list p{max-width:none}main h2{margin-top:36px}h3{font-size:18px;margin:20px 0 4px}main p,main li{max-width:40em}main p{margin:0 0 12px}main p.h{margin:6px 0 14px}main ul{padding-left:20px;margin:0 0 14px}main li{margin-bottom:6px}main a{color:#0b4db3}.more2 a{color:var(--k)}
 .st{list-style:none;counter-reset:s;padding:0;margin:0 0 14px}.st li{counter-increment:s;position:relative;padding:12px 0 12px 48px;border-top:1px solid var(--l);margin:0}.st li::before{content:counter(s);position:absolute;left:4px;top:12px;font:800 40px/1 Num,system-ui;color:var(--r)}.st p{margin:3px 0 0}
 .g{margin:0 0 14px}.g th,.g td{border-top:1px solid var(--l);text-align:left;white-space:normal;padding:10px 10px 10px 0;vertical-align:top}.g thead th{border-top:0;border-bottom:2px solid var(--k);font-weight:700}.g tbody th{font-weight:700;min-width:5.2em}
 .kb{border:1.5px solid var(--k);padding:12px;margin:0 0 14px}.kb div{display:flex;gap:4px;margin:6px 0 14px}.kb div:last-child{margin-bottom:2px}.kb i{display:grid;place-items:center;height:44px;border:1.5px solid var(--k);font-style:normal;font-size:14px;min-width:0;white-space:nowrap}.kb .sp{background:var(--y);font-weight:700}.kb .jp{background:var(--r);color:#fff;font-weight:700}
 .cards{display:grid;gap:12px;margin-bottom:10px}.cards div{border-top:5px solid var(--k);background:#fff3f0;padding:12px 14px 4px}.cards h3{margin:0 0 6px;font-size:20px}
 .src{font-size:14px;color:var(--s)}@media(min-width:680px){.cards{grid-template-columns:repeat(3,minmax(0,1fr))}}`;
-const tiles=a=>`<div class="more2">${a.map(g=>`<a href="${g.f}.html">${svg(g.i)}<span>${g.t}</span></a>`).join('')}</div>`,own=g=>g.k;
-const more=c=>`<h2>${c?'다른 제품 가격 보기':'제품별로 모아 보기'}</h2>${tiles(G.filter(g=>g.f!==c&&own(g)).sort((a,b)=>!!b.k-!!a.k))}<h2>사기 전에 읽어두세요</h2>${tiles(G.filter(g=>g.f!==c&&!own(g)))}`;
+const tiles=a=>`<div class="more2">${a.map(g=>`<a href="${g.f}.html">${svg(g.i)}<span>${g.t}</span></a>`).join('')}</div>`,own=g=>g.k,ORD=['osmo','romo','drone','xiaomi','xiaomi-watch','xiaomi-home'];
+const more=c=>`${c?`<h2>다른 제품 가격 보기</h2>${tiles(G.filter(g=>g.f!==c&&own(g)).sort((a,b)=>ORD.indexOf(a.f)-ORD.indexOf(b.f)))}`:''}<h2>사기 전에 읽어두세요</h2>${tiles(G.filter(g=>g.f!==c&&!own(g)))}`;
 // 제품별 페이지: 오늘 환율 상자, 가격표, 환율을 받아 다시 계산하는 코드
 const src=f=>fs.readFileSync(f,'utf8'),U=src('ui.js'),bd=C.BASE.date.split('-');
 const sprite=home.match(/<svg width="0"[\s\S]*?<\/symbol><\/svg>/)[0];
 const RATE=`<div class="rate"><span id="rateL">오늘 환율</span><span id="rateD">${+bd[1]}월 ${+bd[2]}일 기준</span><p>1위안 <b id="rateT">${C.BASE.cny.toFixed(2)}</b>원</p></div>`;
-const table=g=>`<p class="key"><span><i></i>중국에서 실제로 드는 돈</span><span><i></i>이득</span><strong>한국 입국 세금까지 넣은 금액입니다</strong></p>
+const TAXH='환급률 11%에서 대행 수수료를 뺀 약 9%를 돌려받는 것으로 계산합니다.',shop='<fieldset class="shop"><legend>출국 환급을 받나요?</legend><div class="seg"><label><input type="radio" name="shop" value="tax" checked><span>환급 매장에서 삼<br>약 9% 돌려받음</span></label><label><input type="radio" name="shop" value="no"><span>일반 매장에서 삼<br>환급 없음</span></label></div><p class="h" id="shopH">'+TAXH+'</p></fieldset>';
+const table=g=>`${shop}<p class="key"><span><i></i>중국에서 실제로 드는 돈</span><span><i></i>이득</span><strong>한국 입국 세금까지 넣은 금액입니다</strong></p>
 <ol id="list">${C.list(g.k)}</ol><p class="h">${g.note} 제품을 누르면 계산 내역과 매장 링크가 나옵니다.</p>`;
 const loader=U.slice(U.indexOf('const ok='),U.indexOf("$('rate').addEventListener"));
 const code=g=>`<script>\n${src('core.js')}
 const $=id=>document.getElementById(id);let today={...BASE},live=false,edited=false;
 function draw(){const all=()=>[...$('list').querySelectorAll('details')],nm=d=>d.querySelector('.nm').textContent,op=all().filter(d=>d.open).map(nm);
-$('list').innerHTML=list({cny:today.cny,usd:today.usd,refund:true,fee:0},'${g.k}','save');all().forEach(d=>{if(op.includes(nm(d)))d.open=true});
+const tax=document.querySelector('input[name=shop]:checked').value==='tax';$('shopH').textContent=tax?'${TAXH}':'환급 매장이 아니거나 환급을 받지 않을 때의 금액입니다.';
+$('list').innerHTML=list({cny:today.cny,usd:today.usd,refund:tax,fee:0},'${g.k}','save');all().forEach(d=>{if(op.includes(nm(d)))d.open=true});
 const d=today.date.split('-');$('rateT').textContent=(today.cny).toFixed(2);$('rateL').textContent=live?'오늘 환율':'저장된 환율';$('rateD').textContent=+d[1]+'월 '+ +d[2]+'일 기준'}
-const setRate=draw;\n${loader}loadRate();</script>`;
+const setRate=draw;\n${loader}document.querySelectorAll('input[name=shop]').forEach(e=>e.addEventListener('change',draw));loadRate();</script>`;
 const one=(a,b)=>{if(home.split(a).length!==2)throw Error('매칭 실패 '+a.slice(0,50));home=home.replace(a,()=>b)};
 one('</style>',css+'</style>');one('</section></main>','</section>'+more()+'</main>');
 one('세금이 더 나옵니다.</p>','세금이 더 나옵니다. <a href="customs.html">제품별 예상 세금 보기</a></p>');

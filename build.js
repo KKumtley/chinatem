@@ -1,5 +1,5 @@
 const fs=require('fs'),IC=require('./icons');const core=fs.readFileSync('core.js','utf8'),ui=fs.readFileSync('ui.js','utf8'),font=fs.readFileSync('num.woff2').toString('base64');
-const api=new Function(core+';return{list,quote,ITEMS,BASE,won}')();
+const api=new Function(core+';return{list,best,quote,ITEMS,BASE,won}')();
 const DM=require('./config').domain;const o={cny:api.BASE.cny,usd:api.BASE.usd,refund:true,fee:0};
 const seg=(n,a,c)=>`<div class="seg ${c||''}">`+a.map(([v,t],i)=>`<label><input type="radio" name="${n}" value="${v}"${i?'':' checked'}><span>${t}</span></label>`).join('')+'</div>';
 const html=`<!DOCTYPE html>
@@ -75,29 +75,32 @@ th,td{padding:7px 0;border-top:1px dashed #d9b3ad;text-align:left;font-weight:40
 .q details{border-bottom:1px solid var(--l);padding:11px 0}.q summary{font-weight:700;cursor:pointer}.q p{margin:6px 0 0}
 footer{border-top:3px solid var(--k);margin-top:32px;padding:16px 0 40px;font-size:14px;color:var(--s)}footer a{color:inherit}.fl{display:flex;flex-wrap:wrap;gap:0 20px;margin-bottom:6px}.fl a{display:inline-flex;align-items:center;min-height:44px;font-size:15px;font-weight:700;color:var(--k)}
 [hidden]{display:none!important}
+.ph{margin:20px 0 8px}.cat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.cat a{display:grid;justify-items:center;align-content:start;padding:10px 4px 9px;border:1.5px solid var(--k);color:var(--k);text-decoration:none;text-align:center}.cat a:hover,.cat a:active{background:#fff3f0}.cat svg{width:48px;height:48px;overflow:visible;margin-bottom:5px}.cat b{font-size:15.5px;line-height:1.3;letter-spacing:-.03em}.cat small{font-size:14px;font-weight:700;color:var(--r);line-height:1.35}
+@media(min-width:680px){.cat{grid-template-columns:repeat(6,minmax(0,1fr))}}
+#list.top li:nth-child(n+11){display:none}#all{display:block;width:100%;min-height:52px;margin:14px 0 4px;font-size:17px}#rank{scroll-margin-top:12px}
 @media(min-width:680px){.w{padding:0 24px}.sv strong{font-size:58px}.nm b{font-size:20px}.two{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">${['refund','case','batt','sim','fix'].map(n=>`<symbol id="i-${n}" viewBox="0 0 64 64">${IC[n]}</symbol>`).join('')}</svg>
 <header><div class="w"><nav class="sw" aria-label="나라 바꾸기"><a href="https://japantem.com/">재팬템</a><b class="br" aria-current="page">차이나템</b></nav><h1>중국 여행하고 비행기값 벌기!</h1><p class="sub">중국여행, 뭘 사오면 비행기값을 남길까?<br>환율과 출국 환급 비교해 드려요</p>
 <div class="rate"><span id="rateL">오늘 환율</span><span id="rateD">${+api.BASE.date.slice(5,7)}월 ${+api.BASE.date.slice(8)}일 기준</span><p>1위안 <b id="rateT">${o.cny.toFixed(2)}</b>원</p></div></div></header>
-<main class="w"><form id="f" autocomplete="off" novalidate>
-<fieldset><legend>출국 환급을 받나요?</legend>${seg('shop',[['tax','환급 매장에서 삼<br>약 9% 돌려받음'],['no','일반 매장에서 삼<br>환급 없음']])}<p class="h" id="shopH">환급률 11%에서 대행 수수료를 뺀 약 9%를 돌려받는 것으로 계산합니다.</p></fieldset>
+<main class="w"><h2 class="ph">어떤 제품을 찾으세요?</h2><nav class="cat" aria-label="제품별 가격 페이지">${[['osmo','cam2','카메라·마이크','osmo'],['romo','robot','로봇청소기','robot'],['drone','drone','드론','drone'],['xiaomi','mi','샤오미 폰','phone'],['xiaomi-watch','watch','워치·이어폰','wear'],['xiaomi-home','print','생활용품','home']].map(([f,i,t,c])=>`<a href="${f}.html"><svg viewBox="0 0 64 64" aria-hidden="true">${IC[i]}</svg><b>${t}</b><small data-c="${c}">${api.best(o,c)}</small></a>`).join('')}</nav>
+<form id="f" autocomplete="off" novalidate>
 <details class="more"><summary>환율·결제 수수료 바꾸기</summary><div class="two">
 <div class="f"><label for="rate">1위안 환율 (원)</label><input id="rate" type="text" inputmode="decimal"><p class="e" id="rateE" role="alert"></p></div>
 <div class="f"><label for="fee">결제 수수료 (%, 알리페이는 3)</label><input id="fee" type="text" inputmode="decimal" placeholder="0"></div></div>
 <button type="button" id="reset" hidden>오늘 환율로 되돌리기</button></details>
-<h2>개꿀 이득 순위</h2>
-<fieldset aria-label="제품 종류">${seg('cat',[['all','전체'],['cam','카메라'],['gear','마이크<br>짐벌'],['robot','로봇<br>청소기'],['drone','드론'],['phone','샤오미<br>폰'],['wear','워치<br>이어폰'],['home','생활<br>용품']],'six')}</fieldset>
+<h2 id="rank">개꿀 이득 순위 <span id="t10">TOP 10</span></h2>
 <fieldset aria-label="정렬">${seg('sort',[['save','이득 금액순'],['pct','할인율순']])}</fieldset></form>
 <p class="key"><span><i></i>중국에서 실제로 드는 돈</span><span><i></i>이득</span><strong>한국 입국 세금까지 넣은 금액입니다</strong></p>
-<ol id="list">${api.list(o,'all','save')}</ol>
-<p class="h">제품을 누르면 계산 내역과 매장 링크가 나옵니다. 이득은 만원 아래를 버린 값입니다.</p>
+<ol id="list" class="top">${api.list(o,'all','save')}</ol>
+<button type="button" id="all" aria-controls="list" aria-expanded="false">전체 ${api.ITEMS.length}개 보기</button>
+<p class="h">환급 매장에서 살 때 기준입니다. 제품을 누르면 계산 내역과 매장 링크가 나옵니다. 이득은 만원 아래를 버린 값입니다.</p>
 <!-- [광고 1] 순위표 바로 아래 -->
 <section class="t"><h2>이렇게 계산합니다</h2><ol><li>중국 공식 가격에 그날 환율을 곱합니다.</li><li>환급 매장에서 사면 약 9%를 뺍니다. 환급률 11%에서 대행 수수료 약 2%를 뺀 값입니다.</li><li>800달러를 넘으면 한국 입국 세금을 더합니다. 넘은 금액에 휴대폰은 10%, 나머지는 15%를 매긴 예상 금액입니다.</li><li>이 금액을 DJI와 샤오미의 한국 공식 가격과 비교합니다.</li></ol>
 <p>세금은 제품 하나만 살 때 기준입니다. 여러 개를 사서 합계가 1인당 800달러를 넘으면 세금이 더 나옵니다.</p></section>
 <!-- [광고 2] 설명과 질문 사이 -->
 <section class="q"><h2>사기 전에 확인하세요</h2>
-<details open><summary>드론은 왜 이득이 거의 없나요?</summary><p>DJI 드론은 한국 공식 가격이 중국과 비슷하거나 더 쌉니다. 에어 3S와 네오 2는 환급을 받아도 한국에서 사는 편이 이득입니다. 중국에서 확실히 싼 것은 포켓 카메라, 360 카메라, 로봇청소기입니다.</p></details>
+<details open><summary>드론은 왜 이득이 거의 없나요?</summary><p>DJI 드론은 한국 공식 가격이 중국과 비슷하거나 더 쌉니다. 미니 5 프로, 에어 3S, 네오 2는 환급을 받아도 한국에서 사는 편이 이득입니다. 중국에서 확실히 싼 것은 포켓 카메라, 360 카메라, 로봇청소기입니다.</p></details>
 <details><summary>중국판 샤오미를 한국에서 써도 되나요?</summary><p>폰은 통신 주파수와 구글 서비스, 워치와 밴드는 한국어를 확인해야 합니다. 같은 이름이어도 한국판과 다를 수 있습니다. <a href="xiaomi-china.html">중국판 차이 보기</a></p></details>
 <details><summary>모든 매장에서 세금을 돌려받나요?</summary><p>아닙니다. 환급 매장으로 등록된 곳에서 하루 200위안 이상 사야 합니다. 같은 브랜드도 지점마다 다르니 계산하기 전에 물어보세요.</p></details>
 <details><summary>한국에 들어올 때 꼭 신고해야 하나요?</summary><p>산 물건의 합계가 800달러를 넘으면 신고해야 합니다. 신고하지 않고 적발되면 내야 할 세금의 40%가 가산세로 붙습니다.</p></details>

@@ -2,10 +2,9 @@ const $=id=>document.getElementById(id),pick=n=>document.querySelector(`input[na
 let today={...BASE},live=false,edited=false;
 const n0=(id,d)=>{const v=parseFloat($(id).value.replace(/,/g,''));return isFinite(v)&&v>=0?v:d};
 function draw(){
-  const r=n0('rate',0),cny=r>=50&&r<=1000?r:today.cny;
+  const r=n0('rate',0),cny=edited&&r>=50&&r<=1000?r:today.cny;
   $('rateE').textContent=r>=50&&r<=1000?'':'1위안 환율을 50~1,000 사이로 넣으세요.';
-  const names=()=>[...$('list').querySelectorAll('details')],nm=d=>d.querySelector('.nm').textContent,op=names().filter(d=>d.open).map(nm);$('list').innerHTML=list({cny,usd:today.usd,refund:pick('shop')==='tax',fee:Math.min(20,n0('fee',0))},pick('cat'),pick('sort'));names().forEach(d=>{if(op.includes(nm(d)))d.open=true});
-  $('shopH').textContent=pick('shop')==='tax'?'환급률 11%에서 대행 수수료를 뺀 약 9%를 돌려받는 것으로 계산합니다.':'환급 매장이 아니거나 환급을 받지 않을 때의 금액입니다.';
+  const names=()=>[...$('list').querySelectorAll('details')],nm=d=>d.querySelector('.nm').textContent,op=names().filter(d=>d.open).map(nm);const o={cny,usd:today.usd,refund:true,fee:Math.min(20,n0('fee',0))};$('list').innerHTML=list(o,'all',pick('sort'));document.querySelectorAll('[data-c]').forEach(e=>{e.textContent=best(o,e.dataset.c)});names().forEach(d=>{if(op.includes(nm(d)))d.open=true});
   const d=today.date.split('-');$('rateT').textContent=cny.toFixed(2);
   $('rateL').textContent=edited?'직접 넣은 환율':live?'오늘 환율':'저장된 환율';
   $('rateD').textContent=edited?'':`${+d[1]}월 ${+d[2]}일 기준`;
@@ -26,4 +25,5 @@ async function loadRate(){
 $('rate').addEventListener('input',()=>{edited=true});
 $('f').addEventListener('input',draw);$('f').addEventListener('submit',e=>e.preventDefault());
 $('reset').addEventListener('click',setRate);
+$('all').addEventListener('click',()=>{const top=$('list').classList.toggle('top');$('all').textContent=top?`전체 ${ITEMS.length}개 보기`:'TOP 10만 보기';$('all').setAttribute('aria-expanded',!top);$('t10').hidden=!top;if(top)$('rank').scrollIntoView()});
 $('rate').value=(today.cny).toFixed(2);live=true;draw();live=false;loadRate();
