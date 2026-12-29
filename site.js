@@ -36,7 +36,8 @@ function draw(){const all=()=>[...$('list').querySelectorAll('details')],nm=d=>d
 const tax=document.querySelector('input[name=shop]:checked').value==='tax';$('shopH').textContent=tax?'${TAXH}':'환급 매장이 아니거나 환급을 받지 않을 때의 금액입니다.';
 $('list').innerHTML=list({cny:today.cny,usd:today.usd,refund:tax,fee:0},'${g.k}','save');all().forEach(d=>{if(op.includes(nm(d)))d.open=true});
 const d=today.date.split('-');$('rateT').textContent=(today.cny).toFixed(2);$('rateL').textContent=live?'오늘 환율':'저장된 환율';$('rateD').textContent=+d[1]+'월 '+ +d[2]+'일 기준'}
-const setRate=draw;\n${loader}document.querySelectorAll('input[name=shop]').forEach(e=>e.addEventListener('change',draw));loadRate();</script>`;
+const setRate=draw;\n${loader}document.querySelectorAll('input[name=shop]').forEach(e=>e.addEventListener('change',draw));loadRate();
+${require('./hist')}</script>`;
 const one=(a,b)=>{if(home.split(a).length!==2)throw Error('매칭 실패 '+a.slice(0,50));home=home.replace(a,()=>b)};
 one('</style>',css+'</style>');one('</section></main>','</section>'+more()+'</main>');
 one('세금이 더 나옵니다.</p>','세금이 더 나옵니다. <a href="customs.html">제품별 예상 세금 보기</a></p>');

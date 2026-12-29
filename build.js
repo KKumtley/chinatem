@@ -67,7 +67,8 @@ h2{font-size:24px;letter-spacing:-.03em;line-height:1.35;margin:28px 0 8px}
 table{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}
 th,td{padding:7px 0;border-top:1px dashed #d9b3ad;text-align:left;font-weight:400}td{text-align:right;white-space:nowrap;padding-left:10px}
 .sum th,.sum td{border-top:2px solid var(--k);font-weight:700}.win th,.win td{color:var(--r);font-weight:800}
-#list p{margin:0 0 6px;font-size:14.5px}#list .on{color:var(--s);font-size:13.5px}
+#list p{margin:0 0 6px;font-size:14.5px}.ch{margin:4px 0 14px;border-top:1px dashed var(--k);padding-top:10px}.ch h4{margin:0;font-size:15px}#list .ch .rd{margin:2px 0 4px;font-size:15px;font-weight:700;font-variant-numeric:tabular-nums}#list .ch .cp{color:var(--s);font-size:13.5px;margin:4px 0 0}.ch svg{display:block;max-width:100%;touch-action:pan-y;cursor:crosshair}.ch text{font-size:12px;fill:var(--s)}.ch .gr{stroke:var(--k);stroke-opacity:.14}.ch .z{stroke:var(--k);stroke-opacity:.6}.ch polyline{fill:none;stroke:var(--r);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}.ch .ol{stroke-dasharray:3 4}.ch .cr{stroke:var(--k)}.ch .ed{fill:var(--r);stroke:#fff;stroke-width:2}.ch .cg{fill:#fff;stroke:var(--r);stroke-width:2}
+#list .on{color:var(--s);font-size:13.5px}
 .go{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:4px 0 12px}.go a{display:grid;place-items:center;min-height:48px;background:var(--k);color:#fff;font-weight:700;font-size:15px;text-decoration:none}
 .tip{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;margin:0 0 12px}.tip a{display:flex;align-items:center;justify-content:center;gap:6px;min-height:46px;border:1.5px solid var(--k);background:#fff;color:var(--k);font-weight:700;font-size:14.5px;line-height:1.2;text-decoration:none;white-space:nowrap}.tip a:hover,.tip a:active{background:var(--y)}.tip svg{width:26px;height:26px;flex:none}@media(max-width:350px){.tip a{font-size:13px;gap:3px}.tip svg{width:21px}}
 .key{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;margin:0 0 10px}.key i{display:inline-block;width:14px;height:14px;margin-right:5px;vertical-align:-2px;background:var(--k)}.key span+span i{background:var(--r)}
@@ -110,6 +111,7 @@ footer{border-top:3px solid var(--k);margin-top:32px;padding:16px 0 40px;font-si
 <footer><div class="w"><nav class="fl" aria-label="사이트 안내"><a href="about.html">소개</a><a href="contact.html">문의하기</a><a href="privacy.html">개인정보처리방침</a><a href="https://japantem.com/">일본 가격 비교 재팬템</a></nav><b>차이나템</b> ${DM}<br>DJI, 샤오미와 관계없는 독립 가격 비교 페이지입니다. 매장 가격은 중국 공식몰 가격과 같다고 보고 계산했습니다. 매장 할인이나 재고는 제품별 매장 링크에서 확인하세요. 환율은 하루 한 번 갱신되는 <a href="https://github.com/fawazahmed0/exchange-api" rel="noopener">공개 환율 자료</a>를 씁니다.<!-- 애드센스 신청 전 추가: 개인정보처리방침, 문의 링크 --></div></footer>
 <script>
 ${core}
-${ui}</script></body></html>`;
+${ui}
+${require('./hist')}</script></body></html>`;
 fs.writeFileSync('home.html',html);
 api.ITEMS.map(p=>[p.n,api.quote(p,o)]).sort((a,b)=>b[1].save-a[1].save).forEach(([n,q])=>console.log(n,Math.round(q.total),Math.round(q.save),q.pct.toFixed(0)+'%'));
