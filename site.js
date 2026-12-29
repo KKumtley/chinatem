@@ -11,7 +11,7 @@ a:hover .spin,a:active .spin{transform:rotate(70deg)}a:hover .tilt,a:active .til
 @media(prefers-reduced-motion:reduce){.mv{transition:none}}`;
 const gcss=`
 .top{display:block;position:sticky;top:0;z-index:5;background:var(--k);color:#fff;text-decoration:none;font-weight:700;font-size:16px}.top .w{display:flex;align-items:center;gap:10px;min-height:48px;padding-top:0;padding-bottom:0}.top i{font-style:normal;font-weight:800;color:var(--y);letter-spacing:-.08em;transition:transform .2s}.top:hover i,.top:active i{transform:translateX(-5px)}.top:focus-visible{outline:3px solid var(--y);outline-offset:-3px}
-.hd{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center}.hd h1{white-space:normal;font-size:clamp(28px,7.6vw,46px);margin:0}.hd svg{width:clamp(74px,21vw,120px);overflow:visible}
+.when{font-size:14px;color:var(--s);margin:8px 0 0}.hd{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center}.hd h1{white-space:normal;font-size:clamp(28px,7.6vw,46px);margin:0}.hd svg{width:clamp(74px,21vw,120px);overflow:visible}
 header .hd svg{background:#fff;padding:8px}
 header .lead{font-size:17px;font-weight:600;margin-top:12px;max-width:36em}
 main #list li{max-width:none;margin:0}main .shop{margin:20px 0 0}main p.key{margin-top:20px;max-width:none}main #list p{max-width:none}main h2{margin-top:36px}h3{font-size:18px;margin:20px 0 4px}main p,main li{max-width:40em}main p{margin:0 0 12px}main p.h{margin:6px 0 14px}main ul{padding-left:20px;margin:0 0 14px}main li{margin-bottom:6px}main a{color:#0b4db3}.more2 a{color:var(--k)}
@@ -38,6 +38,11 @@ $('list').innerHTML=list({cny:today.cny,usd:today.usd,refund:tax,fee:0},'${g.k}'
 const d=today.date.split('-');$('rateT').textContent=(today.cny).toFixed(2);$('rateL').textContent=live?'오늘 환율':'저장된 환율';$('rateD').textContent=+d[1]+'월 '+ +d[2]+'일 기준'}
 const setRate=draw;\n${loader}document.querySelectorAll('input[name=shop]').forEach(e=>e.addEventListener('change',draw));loadRate();
 ${require('./hist')}</script>`;
+// 수정일: 글이 바뀐 날만 dates.json에 적습니다. 가격 페이지는 환율과 가격을 확인한 날이 더 늦으면 그날입니다
+const DT=JSON.parse(src('dates.json')),kst=new Date(Date.now()+9*36e5).toISOString().slice(0,10),hs=t=>{let h=5381;for(const c of t)h=Math.imul(h,33)^c.codePointAt(0);return(h>>>0).toString(36)};
+const when=g=>{const h=hs(JSON.stringify([g.t,g.title,g.d,g.lead,g.b])),o=DT[g.f]||(DT[g.f]={pub:kst,mod:kst,h});if(!o.h)o.h=h;else if(o.h!==h){o.h=h;o.mod=kst}return{pub:o.pub,mod:g.k&&C.BASE.date>o.mod?C.BASE.date:o.mod}};
+const kd=d=>d.split('-').map(Number),WH=g=>{const m=when(g).mod,[y,a,b]=kd(m);return`<p class="when">마지막 수정 <time datetime="${m}">${y}년 ${a}월 ${b}일</time></p>`};
+const LD=g=>{const u=`https://${DM}/${g.f}`,w=when(g),org={'@type':'Organization',name:'차이나템',url:`https://${DM}/`},own=g.f!=='lens'&&g.k;return`<script type="application/ld+json">${JSON.stringify({'@context':'https://schema.org','@graph':[{'@type':own?'WebPage':'Article',[own?'name':'headline']:g.t,description:g.d,url:u,image:`https://${DM}/og.png`,datePublished:w.pub,dateModified:w.mod,inLanguage:'ko',[own?'publisher':'author']:org,...(own?{}:{publisher:org,mainEntityOfPage:u})},{'@type':'BreadcrumbList',itemListElement:[['차이나템',`https://${DM}/`],[g.t,u]].map(([name,item],i)=>({'@type':'ListItem',position:i+1,name,item}))}]}).replace(/</g,'\\u003c')}</script>`};
 const one=(a,b)=>{if(home.split(a).length!==2)throw Error('매칭 실패 '+a.slice(0,50));home=home.replace(a,()=>b)};
 one('</style>',css+'</style>');one('</section></main>','</section>'+more()+'</main>');
 one('세금이 더 나옵니다.</p>','세금이 더 나옵니다. <a href="customs.html">제품별 예상 세금 보기</a></p>');
@@ -48,14 +53,15 @@ for(const g of G)fs.writeFileSync(`site/${g.f}.html`,`<!DOCTYPE html>
 <meta name="description" content="${g.d}">
 <link rel="canonical" href="https://${DM}/${g.f}">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<meta property="og:site_name" content="차이나템"><meta property="og:type" content="website"><meta property="og:locale" content="ko_KR">
+<meta property="og:site_name" content="차이나템"><meta property="og:type" content="${g.k&&g.f!=='lens'?'website':'article'}"><meta property="og:locale" content="ko_KR">
 <meta property="og:title" content="${g.t}"><meta property="og:description" content="${g.d}">
 <meta property="og:url" content="https://${DM}/${g.f}"><meta property="og:image" content="https://${DM}/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <!-- [애드센스] 승인용 스크립트 자리 -->
+${LD(g)}
 <style>${base}${css}${gcss}</style></head><body>${g.k?sprite:''}
 <a class="top" href="index.html"><span class="w"><i aria-hidden="true">&lt;&lt;</i>중국 여행하고 비행기값 벌기!</span></a>
-<header><div class="w"><div class="hd"><h1>${g.t}</h1>${svg(g.i)}</div><p class="lead">${g.k?C.answer(g.k)+' ':''}${g.lead}</p>${g.k?RATE:''}</div></header>
+<header><div class="w"><div class="hd"><h1>${g.t}</h1>${svg(g.i)}</div><p class="lead">${g.k?C.answer(g.k)+' ':''}${g.lead}</p>${WH(g)}${g.k?RATE:''}</div></header>
 <main class="w">${g.k?table(g):''}${g.b}
 <!-- [광고] 본문 끝 -->
 ${more(g.f)}
@@ -65,7 +71,7 @@ ${more(g.f)}
 const LG=require('./legal');
 for(const g of LG){let h=fs.readFileSync(`site/${G[0].f}.html`,'utf8');const o=G[0];
   h=h.split(`${o.title} - 차이나템`).join(`${g.t} - 차이나템`).split(o.d).join(g.d).split(`https://${DM}/${o.f}`).join(`https://${DM}/${g.f}`).split(`content="${o.t}"`).join(`content="${g.t}"`);
-  const a=h.indexOf('<header>'),z=h.indexOf('<footer>');
+  h=h.replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>\n/,'').replace('content="article"','content="website"');const a=h.indexOf('<header>'),z=h.indexOf('<footer>');
   fs.writeFileSync(`site/${g.f}.html`,(h.slice(0,a)+`<header><div class="w"><h1>${g.t}</h1><p class="lead">${g.lead}</p></div></header>\n<main class="w">${g.b}</main>\n`+h.slice(z)).replace('</style>','header h1{white-space:normal;font-size:clamp(28px,7.6vw,46px);margin:0}.ml a{font-size:22px;font-weight:700}</style>'))}
 const P={};for(const f of fs.readdirSync('site'))P[f]=fs.readFileSync('site/'+f,'utf8');
 fs.writeFileSync('site-preview.html',`<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>중국 여행하고 비행기값 벌기! (미리보기)</title><style>html,body{margin:0;height:100%}iframe{border:0;width:100%;height:100%;display:block}#n{position:fixed;left:0;right:0;bottom:0;background:#161616;color:#fff;padding:14px 16px;font:15px/1.5 system-ui,sans-serif;word-break:keep-all}#n b{display:block;overflow-wrap:anywhere;color:#ffc933;margin:4px 0 8px;user-select:all}#n button{font:inherit;min-height:44px;padding:0 16px;border:0}#n[hidden]{display:none}</style></head><body><iframe title="사이트 미리보기"></iframe><div id="n" role="status" hidden>미리보기에서는 다른 사이트가 열리지 않습니다. 실제 사이트에서는 새 탭으로 이 주소가 열립니다.<b></b><button onclick="this.parentNode.hidden=true">닫기</button></div><script>
@@ -77,8 +83,9 @@ f.srcdoc=P['index.html'];
 fs.rmSync('dist',{recursive:true,force:true});fs.mkdirSync('dist');
 const AD='<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5385633152687838" crossorigin="anonymous"></script>';
 for(const f in P)fs.writeFileSync('dist/'+f,P[f].replace('<!-- [애드센스] 승인용 스크립트 자리 -->',AD).replace(/href="index\.html"/g,'href="/"').replace(/href=(\\?)"([a-z-]+)\.html(\\?)"/g,'href=$1"/$2$3"'));
-const day=new Date(Date.now()+9*36e5).toISOString().slice(0,10);
-fs.writeFileSync('dist/sitemap.xml',`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${['',...G.map(g=>g.f),...LG.map(g=>g.f)].map(u=>`<url><loc>https://${DM}/${u}</loc><lastmod>${day}</lastmod></url>`).join('\n')}\n</urlset>\n`);
+fs.writeFileSync('dist/sitemap.xml',`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${[['',[C.BASE.date,...G.filter(g=>g.k).map(g=>when(g).mod)].sort().pop()],...[...G,...LG].map(g=>[g.f,when(g).mod])].map(([u,day])=>`<url><loc>https://${DM}/${u}</loc><lastmod>${day}</lastmod></url>`).join('\n')}\n</urlset>\n`);
 fs.writeFileSync('dist/robots.txt',`User-agent: *\nAllow: /\n\nSitemap: https://${DM}/sitemap.xml\n`);
 for(const f of ['favicon.svg','apple-touch-icon.png','og.png'])fs.copyFileSync('assets/'+f,'dist/'+f);
 fs.writeFileSync('dist/ads.txt','google.com, pub-5385633152687838, DIRECT, f08c47fec0942fa0\n');
+
+fs.writeFileSync('dates.json',JSON.stringify(DT,null,1)+'\n');
