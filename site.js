@@ -54,7 +54,7 @@ for(const g of G)fs.writeFileSync(`site/${g.f}.html`,`<!DOCTYPE html>
 <!-- [애드센스] 승인용 스크립트 자리 -->
 <style>${base}${css}${gcss}</style></head><body>${g.k?sprite:''}
 <a class="top" href="index.html"><span class="w"><i aria-hidden="true">&lt;&lt;</i>중국 여행하고 비행기값 벌기!</span></a>
-<header><div class="w"><div class="hd"><h1>${g.t}</h1>${svg(g.i)}</div><p class="lead">${g.lead}</p>${g.k?RATE:''}</div></header>
+<header><div class="w"><div class="hd"><h1>${g.t}</h1>${svg(g.i)}</div><p class="lead">${g.k?C.answer(g.k)+' ':''}${g.lead}</p>${g.k?RATE:''}</div></header>
 <main class="w">${g.k?table(g):''}${g.b}
 <!-- [광고] 본문 끝 -->
 ${more(g.f)}
